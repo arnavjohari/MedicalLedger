@@ -1,5 +1,6 @@
 package com.example.medical_ledger.Repository;
 
+import com.example.medical_ledger.DTO.MedicalRecordsResponseDto;
 import com.example.medical_ledger.Entity.MedicalRecords;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;

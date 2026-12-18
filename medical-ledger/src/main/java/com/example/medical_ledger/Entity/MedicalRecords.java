@@ -30,7 +30,7 @@ public class MedicalRecords {
     private LocalDateTime createdAt;
 
 
-    @JsonBackReference // When serialize is done as this is a child class jackson ignores the user part in it and only gives records
+
     @ManyToOne
     @JoinColumn(name = "Patient_id" , nullable = false)
     private User user;

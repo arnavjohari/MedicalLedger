@@ -1,7 +1,10 @@
 package com.example.medical_ledger.Service;
 
+import com.example.medical_ledger.DTO.PatientProfileRequestDto;
+import com.example.medical_ledger.DTO.PatientProfileResponseDto;
 import com.example.medical_ledger.Entity.PatientProfile;
 import com.example.medical_ledger.Entity.User;
+import com.example.medical_ledger.Mapper.PatientProfileMapper;
 import com.example.medical_ledger.Repository.PatientProfileRepository;
 import com.example.medical_ledger.Repository.UserRepository;
 import jakarta.transaction.Transactional;
@@ -12,54 +15,64 @@ public class PatientProfileService {
 
     PatientProfileRepository patientProfileRepository;
     UserRepository userRepository;
+    PatientProfileMapper patientProfileMapper;
 
-    public PatientProfileService(PatientProfileRepository patientProfileRepository , UserRepository userRepository) {
+    public PatientProfileService(PatientProfileRepository patientProfileRepository , UserRepository userRepository ,
+                                  PatientProfileMapper patientProfileMapper) {
         this.patientProfileRepository = patientProfileRepository;
         this.userRepository = userRepository;
+        this.patientProfileMapper = patientProfileMapper;
     }
 
     @Transactional
-    public void createProfile(PatientProfile patientProfile ,Long user_id){
+    public void createProfile(PatientProfileRequestDto patientProfileRequestDto , Long user_id){
         User user = userRepository.findById(user_id).orElseThrow(()->new RuntimeException("No User Found"));
 
+        PatientProfile patientProfile = patientProfileMapper.mapToPatientProfile(patientProfileRequestDto);
         patientProfile.setUser(user);
         patientProfileRepository.save(patientProfile);
     }
 
     @Transactional
-    public void updateProfile(PatientProfile patientProfile , Long user_id){
+    public void updateProfile(PatientProfileRequestDto patientProfileRequestDto , Long user_id){
         PatientProfile currProfile = patientProfileRepository.findByUser_id(user_id);
 
-        if(patientProfile.getAllergy() != null){
-            currProfile.setAllergy(patientProfile.getAllergy());
+        if(patientProfileRequestDto.getAllergy() != null){
+            currProfile.setAllergy(patientProfileRequestDto.getAllergy());
         }
 
-        if(patientProfile.getChronicDiseases() != null){
-            currProfile.setChronicDiseases(patientProfile.getChronicDiseases());
+        if(patientProfileRequestDto.getChronicDiseases() != null){
+            currProfile.setChronicDiseases(patientProfileRequestDto.getChronicDiseases());
         }
 
-        if(patientProfile.getEmergencyContactAge() != null){
-            currProfile.setEmergencyContactAge(patientProfile.getEmergencyContactAge());
+        if(patientProfileRequestDto.getEmergencyContactAge() != null){
+            currProfile.setEmergencyContactAge(patientProfileRequestDto.getEmergencyContactAge());
         }
 
-        if(patientProfile.getEmergencyContactName() != null){
-            currProfile.setEmergencyContactName(patientProfile.getEmergencyContactName());
+        if(patientProfileRequestDto.getEmergencyContactName() != null){
+            currProfile.setEmergencyContactName(patientProfileRequestDto.getEmergencyContactName());
         }
 
-        if(patientProfile.getEmergencyContactRelation() != null){
-            currProfile.setEmergencyContactRelation(patientProfile.getEmergencyContactRelation());
+        if(patientProfileRequestDto.getEmergencyContactRelation() != null){
+            currProfile.setEmergencyContactRelation(patientProfileRequestDto.getEmergencyContactRelation());
         }
 
-        if(patientProfile.getEmergencyContactPhone() != null){
-            currProfile.setEmergencyContactPhone(patientProfile.getEmergencyContactPhone());
+        if(patientProfileRequestDto.getEmergencyContactPhone() != null){
+            currProfile.setEmergencyContactPhone(patientProfileRequestDto.getEmergencyContactPhone());
+        }
+
+        if(patientProfileRequestDto.getSurgicalHistory() != null){
+            currProfile.setSurgicalHistory(patientProfileRequestDto.getSurgicalHistory());
         }
 
         patientProfileRepository.save(currProfile);
     }
 
     @Transactional
-    public PatientProfile getProfile(Long user_id){
-       return patientProfileRepository.findByUser_id(user_id);
+    public PatientProfileResponseDto getProfile(Long user_id){
+       PatientProfile patientProfile = patientProfileRepository.findByUser_id(user_id);
+
+       return patientProfileMapper.mapToDto(patientProfile , user_id);
     }
 
     @Transactional

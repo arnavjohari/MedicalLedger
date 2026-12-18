@@ -19,7 +19,7 @@ public interface SharedAccessRepository extends JpaRepository<SharedAccess, Long
     @Transactional
     @Query(value = """ 
                         Update shared_access
-                        s SET s.status = 'Expired' , s.is_active = false 
+                        s SET s.status = 'Expired'  
                         WHERE s.valid_till < :now
                                                 """ , nativeQuery = true)
     void expireOutOfDateAccess(@Param("now")LocalDateTime now);
