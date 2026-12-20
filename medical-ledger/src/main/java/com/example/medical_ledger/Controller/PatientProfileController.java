@@ -5,6 +5,8 @@ import com.example.medical_ledger.DTO.PatientProfileResponseDto;
 import com.example.medical_ledger.Entity.PatientProfile;
 import com.example.medical_ledger.Service.PatientProfileService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @Slf4j
@@ -18,24 +20,29 @@ public class PatientProfileController {
         this.patientProfileService = patientProfileService;
     }
 
-    @PostMapping("/create/{user_id}")
-    public void createProfile(@RequestBody PatientProfileRequestDto patientProfileRequestDto, @PathVariable Long user_id){
-        patientProfileService.createProfile(patientProfileRequestDto ,user_id);
+    @PostMapping("/{user_id}")
+    public ResponseEntity<PatientProfileResponseDto> createProfile(@RequestBody PatientProfileRequestDto patientProfileRequestDto, @PathVariable Long user_id){
+        PatientProfileResponseDto patientProfileResponseDto = patientProfileService.createProfile(patientProfileRequestDto ,user_id);
+        return ResponseEntity.status(HttpStatus.CREATED).body(patientProfileResponseDto);
     }
 
-    @PutMapping("/update/{user_id}")
-    public void updateProfile(@RequestBody PatientProfileRequestDto patientProfileRequestDto,@PathVariable Long user_id){
-        patientProfileService.updateProfile(patientProfileRequestDto , user_id);
+    @PutMapping("/{user_id}")
+    public ResponseEntity<PatientProfileResponseDto> updateProfile(@RequestBody PatientProfileRequestDto patientProfileRequestDto,@PathVariable Long user_id){
+        PatientProfileResponseDto patientProfileResponseDto = patientProfileService.createProfile(patientProfileRequestDto ,user_id);
+        return ResponseEntity.status(HttpStatus.CREATED).body(patientProfileResponseDto);
     }
 
-    @GetMapping("/get/{user_id}")
-    public PatientProfileResponseDto getProfile(@PathVariable Long user_id){
-       return patientProfileService.getProfile(user_id);
+    @GetMapping("/{user_id}")
+    public ResponseEntity<PatientProfileResponseDto> getProfile(@PathVariable Long user_id){
+        PatientProfileResponseDto patientProfileResponseDto =patientProfileService.getProfile(user_id);
+
+        return ResponseEntity.ok(patientProfileResponseDto);
     }
 
-    @DeleteMapping("/delete/{user_id}")
-    public void deleteProfile(@PathVariable Long user_id){
+    @DeleteMapping("/{user_id}")
+    public ResponseEntity<Void> deleteProfile(@PathVariable Long user_id){
         patientProfileService.deleteProfile(user_id);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
 }

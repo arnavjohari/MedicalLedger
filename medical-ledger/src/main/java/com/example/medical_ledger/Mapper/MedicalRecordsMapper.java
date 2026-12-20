@@ -5,6 +5,8 @@ import com.example.medical_ledger.DTO.MedicalRecordsResponseDto;
 import com.example.medical_ledger.Entity.MedicalRecords;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
+
 @Component
 public class MedicalRecordsMapper {
     public MedicalRecords mapToMedicalRecords(MedicalRecordsRequestDto medicalRecordsRequestDto){
@@ -12,6 +14,7 @@ public class MedicalRecordsMapper {
 
         medicalRecords.setDiagnosis(medicalRecordsRequestDto.getDiagnosis());
         medicalRecords.setPrescription(medicalRecordsRequestDto.getPrescription());
+
 
         return medicalRecords;
     }

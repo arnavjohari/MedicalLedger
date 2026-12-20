@@ -1,9 +1,14 @@
 package com.example.medical_ledger.Service;
 
+import com.example.medical_ledger.DTO.UserRequestDto;
+import com.example.medical_ledger.DTO.UserResponseDto;
 import com.example.medical_ledger.Entity.User;
+import com.example.medical_ledger.Exception.ResourceNotFoundException;
+import com.example.medical_ledger.Mapper.UserMapper;
 import com.example.medical_ledger.Repository.MedicalRecordsRepository;
 import com.example.medical_ledger.Repository.UserRepository;
 import jakarta.transaction.Transactional;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -12,75 +17,79 @@ import java.util.Optional;
 public class UserService {
     private UserRepository userRepository;
     private MedicalRecordsRepository medicalRecordsRepository;
+    private UserMapper userMapper;
 
-    public UserService(UserRepository userRepository , MedicalRecordsRepository medicalRecordsRepository) {
+    public UserService(UserRepository userRepository , MedicalRecordsRepository medicalRecordsRepository , UserMapper userMapper) {
 
         this.medicalRecordsRepository = medicalRecordsRepository;
         this.userRepository = userRepository;
+        this.userMapper = userMapper;
     }
 
     @Transactional
-    public void createUser(User user){
+    public UserResponseDto createUser(UserRequestDto userRequestDto){
+        User user = userMapper.mapToUser(userRequestDto);
         userRepository.save(user);
+
+        return userMapper.mapToDto(user);
     }
 
     @Transactional
-    public User getUser(Long id){
+    public UserResponseDto getUser(Long id){
 
-        return userRepository.findById(id).orElseThrow(() -> new RuntimeException("No User Found"));
+        User user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("No User Found"));
+
+        return userMapper.mapToDto(user);
     }
 
     @Transactional
-    public void updateUser(User user , Long id){
+    public UserResponseDto updateUser(UserRequestDto userRequestDto , Long id){
 
-        User UserToChange = userRepository.findById(id).orElseThrow(() -> new RuntimeException("No User Found"));
+        User UserToChange = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("No User Found"));
 
 
-        //Todo - add edge case and add checks so onlt the changed value is set not all
+        //Todo - add edge case and add checks so only the changed value is set not all
 
-        if(user.getAge() != null) {
-            UserToChange.setAge(user.getAge());
+        if(userRequestDto.getAge() != null) {
+            UserToChange.setAge(userRequestDto.getAge());
         }
 
-        if(user.getName() != null) {
-            UserToChange.setName(user.getName());
+        if(userRequestDto.getName() != null) {
+            UserToChange.setName(userRequestDto.getName());
         }
 
-        if(user.getEmail() != null) {
-            UserToChange.setEmail(user.getEmail());
+        if(userRequestDto.getEmail() != null) {
+            UserToChange.setEmail(userRequestDto.getEmail());
         }
 
-        if(user.getGender() != null) {
-            UserToChange.setGender(user.getGender());
+        if(userRequestDto.getGender() != null) {
+            UserToChange.setGender(userRequestDto.getGender());
         }
 
-        if(user.getPassword() != null) {
-            UserToChange.setPassword(user.getPassword());
+        if(userRequestDto.getPassword() != null) {
+            UserToChange.setPassword(userRequestDto.getPassword());
         }
 
-        if(user.getPhoneNo() != null) {
-            UserToChange.setPhoneNo(user.getPhoneNo());
+        if(userRequestDto.getPhoneNo() != null) {
+            UserToChange.setPhoneNo(userRequestDto.getPhoneNo());
         }
 
-        if(user.getRole() != null) {
-            UserToChange.setRole(user.getRole());
+        if(userRequestDto.getRole() != null) {
+            UserToChange.setRole(userRequestDto.getRole());
         }
 
-        if(user.getCreatedAt() != null) {
-            UserToChange.setCreatedAt(user.getCreatedAt());
-        }
         userRepository.save(UserToChange);
+
+        return userMapper.mapToDto(UserToChange);
     }
 
     @Transactional
-    public String deleteUser(Long id){
-        Optional<User> existingUser = userRepository.findById(id);
+    public ResponseEntity<String> deleteUser(Long id){
+        User existingUser = userRepository.findById(id).
+                orElseThrow(() -> new ResourceNotFoundException("User Not Found"));
 
-        if(!existingUser.isEmpty()){
-            userRepository.deleteById(id);
-            return "User Deleted";
-        }
+        userRepository.deleteById(id);
 
-        return "User Not Found";
+        return ResponseEntity.ok("User Deleted");
     }
 }

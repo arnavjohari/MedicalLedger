@@ -44,7 +44,6 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Gender gender;
 
-    @JsonIgnore  // When Serialize is done as this is parent class jackson includes the medical records in this user
     @OneToMany(mappedBy = "user")
     private List<MedicalRecords> medicalRecords = new ArrayList<>();
 

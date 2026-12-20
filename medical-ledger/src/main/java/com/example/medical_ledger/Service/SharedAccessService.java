@@ -2,6 +2,8 @@ package com.example.medical_ledger.Service;
 
 import com.example.medical_ledger.Entity.SharedAccess;
 import com.example.medical_ledger.Entity.User;
+import com.example.medical_ledger.Exception.IllegalArgumentException;
+import com.example.medical_ledger.Exception.ResourceNotFoundException;
 import com.example.medical_ledger.Repository.SharedAccessRepository;
 import com.example.medical_ledger.Repository.UserRepository;
 import com.example.medical_ledger.eNums.Role;
@@ -24,16 +26,16 @@ public class SharedAccessService {
 
     @Transactional
     public void createAccess(SharedAccess sharedAccess , Long patient_id , Long doctor_id){
-        User patient = userRepository.findById(patient_id).orElseThrow(() -> new RuntimeException("No Patient Found"));
+        User patient = userRepository.findById(patient_id).orElseThrow(() -> new ResourceNotFoundException("No Patient Found"));
 
         if(patient.getRole() != Role.Patient){
-            //Todo - add a exception handling
+            throw new IllegalArgumentException("User is not a Patient");
         }
 
-        User doctor = userRepository.findById(doctor_id).orElseThrow(() -> new RuntimeException("No Doctor Found"));
+        User doctor = userRepository.findById(doctor_id).orElseThrow(() -> new ResourceNotFoundException("No Doctor Found"));
 
         if(doctor.getRole() != Role.Doctor){
-            //Todo - add a exception handling
+            throw new IllegalArgumentException("User is not a Doctor");
         }
 
         sharedAccess.setUserPatient(patient);
@@ -45,7 +47,7 @@ public class SharedAccessService {
 
     @Transactional
     public void revokeAccess(Long id){
-        SharedAccess sharedAccess = sharedAccessRepository.findById(id).orElseThrow(() -> new RuntimeException("No access found"));
+        SharedAccess sharedAccess = sharedAccessRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("No access found"));
 
         sharedAccess.setStatus(Status.Revoked);
 
